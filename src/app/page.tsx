@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import {
+  ArrowRight,
   BarChart3,
   BookOpen,
   CheckCircle2,
@@ -10,6 +11,7 @@ import {
   Download,
   Feather,
   Layers,
+  Mail,
   MessageSquare,
   Palette,
   ShieldCheck,
@@ -26,32 +28,50 @@ const FEATURES = [
   {
     icon: WifiOff,
     title: "Offline-First Writing Studio",
-    desc: "Write chapters and scenes anywhere without internet. Every word saves locally and auto-syncs the moment you reconnect.",
+    desc: "Draft entire books on flights, commutes, or anywhere without Wi-Fi. Every edit saves instantly to local SQLite and auto-syncs to MongoDB the moment you reconnect.",
   },
   {
     icon: Sparkles,
     title: "AI Story Review & Prettier",
-    desc: "Catch grammar, expression, and punctuation issues ranked by severity, approve edits like commits, and clean spacing in one tap.",
+    desc: "Scan your manuscript for grammar, phrasing, and punctuation ranked by severity. Approve fixes like commits and restructure messy paragraphs with one tap.",
   },
   {
     icon: Palette,
-    title: "8 Hardcover & 6 TOC Styles",
-    desc: "Design custom hardcovers with 8 editorial layouts, a 2-color picker, and 6 Table of Contents templates plus 5 chapter formats.",
+    title: "8 Hardcovers & 6 TOC Templates",
+    desc: "Customize your book with 8 hardcover layouts, a 2-color palette picker, 6 Table of Contents styles, and 5 classic chapter typography headers.",
   },
   {
     icon: BookOpen,
     title: "3D Page-Flipping Reader",
-    desc: "Readers experience your custom front cover, 3D page-turning physics, jump-to-chapter navigation, and back-cover blurb.",
+    desc: "Publish straight into the Draftleaf Feed. Readers swipe through your custom front cover, chapters, and back-cover blurb with realistic 3D page-turn physics.",
   },
   {
     icon: BarChart3,
     title: "Live Impressions & Read Depth",
-    desc: "Real-time Socket.IO alerts and analytics tracking impressions, reads, reading time, completion depth, likes, and reviews.",
+    desc: "Track real-time Socket.IO notifications for likes, reviews, and donations, plus deep analytics showing impressions, reading time, and completion rate.",
   },
   {
     icon: Wallet,
-    title: "Reader Donations & Wallet",
-    desc: "Accept Buy me Coffee, Phone, or Laptop gifts from readers and withdraw earnings in USD, NGN, EUR, GBP, or CAD.",
+    title: "Reader Gifts & Multi-Currency Wallet",
+    desc: "Turn on optional reader support—Buy me Coffee ($3), Phone ($150), or Laptop ($500)—and withdraw your earnings in USD, NGN, EUR, GBP, or CAD.",
+  },
+];
+
+const WORKFLOW_STEPS = [
+  {
+    step: "01",
+    title: "Choose Your Structure & Draft Offline",
+    desc: "Pick Chapters Only or Chapters & Scenes, select your favorite chapter typography, and write or dictate with voice anywhere—even completely offline.",
+  },
+  {
+    step: "02",
+    title: "Polish with AI & Design Your Cover",
+    desc: "Run AI Review to catch errors, tap Prettier to clean paragraph flow, pick a Table of Contents template, and design your custom front & back hardcover.",
+  },
+  {
+    step: "03",
+    title: "Publish in 3D & Grow Your Audience",
+    desc: "Go live on the Draftleaf Feed with one tap. Share your branded deep link so readers jump straight into your 3D book, leave star reviews, and tip you.",
   },
 ];
 
@@ -60,7 +80,11 @@ const fadeUp = {
   visible: (i = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] as const },
+    transition: {
+      duration: 0.55,
+      delay: i * 0.08,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
   }),
 };
 
@@ -87,19 +111,17 @@ function IPhoneMockup({
 }) {
   return (
     <div
-      className={`relative rounded-[44px] border-[6px] border-[#1F2421] bg-[#0B0E0C] p-2.5 shadow-2xl ring-1 ring-white/15 ${className}`}
+      className={`relative rounded-[42px] border-[6px] border-[#1F2421] bg-[#0B0E0C] p-2 shadow-2xl ring-1 ring-white/15 ${className}`}
     >
-      {/* Side hardware buttons */}
-      <div className="absolute -left-[9px] top-24 h-8 w-[3px] rounded-l bg-[#2D332F]" />
-      <div className="absolute -left-[9px] top-36 h-12 w-[3px] rounded-l bg-[#2D332F]" />
-      <div className="absolute -right-[9px] top-28 h-14 w-[3px] rounded-r bg-[#2D332F]" />
+      <div className="absolute -left-[8px] top-20 h-7 w-[3px] rounded-l bg-[#2D332F]" />
+      <div className="absolute -left-[8px] top-32 h-11 w-[3px] rounded-l bg-[#2D332F]" />
+      <div className="absolute -right-[8px] top-24 h-12 w-[3px] rounded-r bg-[#2D332F]" />
 
-      {/* Dynamic Island */}
-      <div className="pointer-events-none absolute left-1/2 top-4 z-20 flex h-5 w-20 -translate-x-1/2 items-center justify-end rounded-full bg-black px-2">
-        <span className="h-2 w-2 rounded-full bg-[#111827] ring-1 ring-[#1F2937]" />
+      <div className="pointer-events-none absolute left-1/2 top-3.5 z-20 flex h-4 w-16 -translate-x-1/2 items-center justify-end rounded-full bg-black px-1.5">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#111827] ring-1 ring-[#1F2937]" />
       </div>
 
-      <div className="overflow-hidden rounded-[34px] bg-[#0B1410]">
+      <div className="overflow-hidden rounded-[32px] bg-[#0B1410]">
         <img src={src} alt={alt} className="block h-auto w-full object-cover" />
       </div>
     </div>
@@ -117,14 +139,11 @@ function AndroidMockup({
 }) {
   return (
     <div
-      className={`relative rounded-[34px] border-[5px] border-[#181B19] bg-[#090B0A] p-2 shadow-2xl ring-1 ring-white/10 ${className}`}
+      className={`relative rounded-[34px] border-[5px] border-[#181B19] bg-[#090B0A] p-2 shadow-2xl ring-1 ring-white/15 ${className}`}
     >
-      {/* Right volume + power buttons */}
-      <div className="absolute -right-[8px] top-24 h-12 w-[3px] rounded-r bg-[#2B302D]" />
-      <div className="absolute -right-[8px] top-40 h-7 w-[3px] rounded-r bg-[#2B302D]" />
-
-      {/* Center punch-hole camera */}
-      <div className="pointer-events-none absolute left-1/2 top-3.5 z-20 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-black ring-1 ring-white/15" />
+      <div className="absolute -right-[7px] top-24 h-11 w-[3px] rounded-r bg-[#2B302D]" />
+      <div className="absolute -right-[7px] top-40 h-7 w-[3px] rounded-r bg-[#2B302D]" />
+      <div className="pointer-events-none absolute left-1/2 top-3 z-20 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-black ring-1 ring-white/15" />
 
       <div className="overflow-hidden rounded-[26px] bg-[#0B1410]">
         <img src={src} alt={alt} className="block h-auto w-full object-cover" />
@@ -133,7 +152,90 @@ function AndroidMockup({
   );
 }
 
+function AnimatedSvgTrails() {
+  return (
+    <svg
+      viewBox="0 0 600 500"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="pointer-events-none absolute -inset-8 z-0 h-[115%] w-[115%] opacity-85"
+    >
+      {/* Solid Emerald Path Drawing In */}
+      <motion.path
+        d="M35 380 C 120 420, 170 250, 290 270 C 410 290, 440 120, 565 95"
+        stroke="url(#emeraldTrail)"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        initial={{ pathLength: 0, opacity: 0 }}
+        animate={{ pathLength: 1, opacity: 0.7 }}
+        transition={{ duration: 2.2, ease: "easeInOut" }}
+      />
+
+      {/* Animated Dotted Path Flowing Continuously */}
+      <motion.path
+        d="M20 110 C 140 60, 210 190, 320 155 C 430 120, 480 340, 580 300"
+        stroke="#10B981"
+        strokeWidth="2.5"
+        strokeDasharray="6 10"
+        strokeLinecap="round"
+        initial={{ strokeDashoffset: 120, opacity: 0 }}
+        animate={{ strokeDashoffset: 0, opacity: 0.55 }}
+        transition={{
+          strokeDashoffset: {
+            repeat: Infinity,
+            duration: 6,
+            ease: "linear",
+          },
+          opacity: { duration: 1 },
+        }}
+      />
+
+      {/* Outer Dotted Arc */}
+      <motion.path
+        d="M440 460 C 520 410, 570 310, 560 200"
+        stroke="#34D399"
+        strokeWidth="2"
+        strokeDasharray="4 9"
+        strokeLinecap="round"
+        initial={{ strokeDashoffset: 80, opacity: 0 }}
+        animate={{ strokeDashoffset: 0, opacity: 0.5 }}
+        transition={{
+          strokeDashoffset: {
+            repeat: Infinity,
+            duration: 5,
+            ease: "linear",
+          },
+          opacity: { duration: 1.2 },
+        }}
+      />
+
+      <defs>
+        <linearGradient id="emeraldTrail" x1="35" y1="380" x2="565" y2="95" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#059669" stopOpacity="0.1" />
+          <stop offset="0.5" stopColor="#10B981" />
+          <stop offset="1" stopColor="#34D399" stopOpacity="0.2" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
 export default function LandingPage() {
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+  const [subError, setSubError] = useState("");
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubError("");
+    if (!email.trim() || !email.includes("@")) {
+      setSubError("Please enter a valid email address.");
+      return;
+    }
+    setSubscribed(true);
+    setEmail("");
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#FDFCF7] via-[#FBF9F1] to-[#F2ECE0] text-[#11221B]">
       {/* Navbar */}
@@ -150,31 +252,42 @@ export default function LandingPage() {
             <a href="#features" className="transition hover:text-[#059669]">
               Features
             </a>
+            <a href="#how-it-works" className="transition hover:text-[#059669]">
+              How It Works
+            </a>
             <a href="#roles" className="transition hover:text-[#059669]">
               Authors & Readers
             </a>
-            <a href="#download" className="transition hover:text-[#059669]">
-              Download
+            <a href="#subscribe" className="transition hover:text-[#059669]">
+              Subscribe
             </a>
           </nav>
 
-          <a
-            href={APK_DOWNLOAD_URL}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#10B981] via-[#059669] to-[#047857] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:opacity-95 active:scale-[0.98]"
-          >
-            <Download className="h-4 w-4" />
-            <span>Get APK</span>
-          </a>
+          <div className="flex items-center gap-2.5">
+            <a
+              href="#subscribe"
+              className="hidden rounded-xl border border-[#E2DEC9] bg-[#F5F0E3] px-3.5 py-2 text-xs font-bold text-[#11221B] transition hover:border-[#059669] sm:inline-flex"
+            >
+              Subscribe
+            </a>
+            <a
+              href={APK_DOWNLOAD_URL}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#10B981] via-[#059669] to-[#047857] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:opacity-95 active:scale-[0.98]"
+            >
+              <Download className="h-4 w-4" />
+              <span>Get APK</span>
+            </a>
+          </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden px-5 pt-16 pb-20 md:pt-24 md:pb-28">
+      <section className="relative overflow-hidden px-5 pt-14 pb-20 md:pt-20 md:pb-28">
         <div className="pointer-events-none absolute -top-24 right-0 h-96 w-96 rounded-full bg-[#10B981]/10 blur-3xl" />
         <div className="pointer-events-none absolute bottom-0 left-0 h-80 w-80 rounded-full bg-[#059669]/10 blur-3xl" />
 
-        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
-          <div>
+        <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-2">
+          <div className="relative z-10">
             <motion.div
               initial="hidden"
               animate="visible"
@@ -183,7 +296,7 @@ export default function LandingPage() {
               className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#059669]/25 bg-[#059669]/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#047857]"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Mobile Writing Studio & 3D Book Platform</span>
+              <span>Offline Writing Studio & 3D Book Platform</span>
             </motion.div>
 
             <motion.h1
@@ -191,7 +304,7 @@ export default function LandingPage() {
               animate="visible"
               custom={1}
               variants={fadeUp}
-              className="text-4xl leading-[1.08] font-extrabold tracking-tight text-[#11221B] sm:text-5xl md:text-6xl"
+              className="text-4xl leading-[1.06] font-extrabold tracking-tight text-[#11221B] sm:text-5xl md:text-6xl"
             >
               Write Offline.{" "}
               <span className="bg-gradient-to-r from-[#10B981] via-[#059669] to-[#047857] bg-clip-text text-transparent">
@@ -207,10 +320,11 @@ export default function LandingPage() {
               variants={fadeUp}
               className="mt-5 max-w-xl text-base leading-relaxed text-[#52665D] sm:text-lg"
             >
-              Draftleaf empowers writers to draft books offline, polish prose with
-              AI Review, design bespoke hardcovers, and publish straight to an
-              interactive 3D book feed—with live reading analytics, reviews, and
-              reader donations built right in.
+              Draftleaf is the all-in-one mobile studio built for modern
+              storytellers and avid readers. Write chapters offline, polish
+              prose with AI Review & Prettier, design bespoke hardcovers, and
+              publish directly to an interactive 3D reading feed—complete with
+              live impressions, reading depth analytics, and reader donations.
             </motion.p>
 
             <motion.div
@@ -218,7 +332,7 @@ export default function LandingPage() {
               animate="visible"
               custom={3}
               variants={fadeUp}
-              className="mt-8 flex flex-wrap items-center gap-4"
+              className="mt-8 flex flex-wrap items-center gap-3.5"
             >
               <a
                 href={APK_DOWNLOAD_URL}
@@ -229,10 +343,11 @@ export default function LandingPage() {
               </a>
 
               <a
-                href="#features"
-                className="inline-flex items-center gap-2 rounded-2xl border border-[#E2DEC9] bg-[#F5F0E3] px-6 py-4 text-base font-bold text-[#11221B] transition hover:border-[#059669]/50"
+                href="#subscribe"
+                className="inline-flex items-center gap-2 rounded-2xl border border-[#059669]/40 bg-[#F5F0E3] px-6 py-4 text-base font-bold text-[#047857] transition hover:bg-[#059669]/10"
               >
-                <span>Explore Features</span>
+                <Mail className="h-4 w-4" />
+                <span>Subscribe for Updates</span>
               </a>
             </motion.div>
 
@@ -249,36 +364,38 @@ export default function LandingPage() {
               </span>
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-[#059669]" />
-                Author Seal Protected
+                Protected In-App Publishing
               </span>
               <span className="flex items-center gap-1.5">
                 <Smartphone className="h-4 w-4 text-[#059669]" />
-                Offline Auto-Sync
+                Automatic Cloud Sync
               </span>
             </motion.div>
           </div>
 
-          {/* Dual Real iPhone + Android Mockups with App Screenshots */}
-          <div className="relative mx-auto flex w-full max-w-lg items-center justify-center pt-4 lg:pt-0">
+          {/* Tilted Dual Mockup Stage with Animated SVG Solid & Dotted Paths */}
+          <div className="relative mx-auto flex w-full max-w-lg items-center justify-center rounded-[36px] bg-[#0B1410] px-6 py-12 shadow-2xl ring-1 ring-[#21382E]">
+            <AnimatedSvgTrails />
+
             <motion.div
-              initial={{ opacity: 0, x: -24, y: 16 }}
-              animate={{ opacity: 1, x: 0, y: 0 }}
-              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: -6 }}
-              className="z-10 w-[215px] sm:w-[245px]"
+              initial={{ opacity: 0, x: -30, y: 24, rotate: -8 }}
+              animate={{ opacity: 1, x: 0, y: 18, rotate: -6 }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: 8, rotate: -4 }}
+              className="relative z-10 w-[185px] sm:w-[215px]"
             >
               <IPhoneMockup
                 src="/screenshots/books.jpg"
-                alt="Draftleaf Your Books Binder on iPhone"
+                alt="Draftleaf Books Binder on iPhone"
               />
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, x: 24, y: 28 }}
-              animate={{ opacity: 1, x: 0, y: 20 }}
-              transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: 10 }}
-              className="-ml-12 w-[205px] sm:-ml-10 sm:w-[235px]"
+              initial={{ opacity: 0, x: 30, y: -10, rotate: 4 }}
+              animate={{ opacity: 1, x: 0, y: -12, rotate: 3 }}
+              transition={{ duration: 0.9, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -20, rotate: 1 }}
+              className="relative z-20 -ml-10 w-[200px] sm:-ml-8 sm:w-[235px]"
             >
               <AndroidMockup
                 src="/screenshots/editor.jpg"
@@ -294,11 +411,15 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl">
           <div className="mb-10 text-center">
             <p className="text-xs font-bold uppercase tracking-widest text-[#059669]">
-              Inside Draftleaf
+              Inside the App
             </p>
             <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#11221B] sm:text-3xl">
-              Designed for Effortless Mobile Writing
+              Crafted for Focused Writing & Immersive Reading
             </h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-[#52665D]">
+              Every screen is designed for speed, offline reliability, and
+              editorial elegance.
+            </p>
           </div>
 
           <div className="grid items-center justify-items-center gap-8 md:grid-cols-3">
@@ -308,16 +429,20 @@ export default function LandingPage() {
               viewport={{ once: true, amount: 0.2 }}
               custom={0}
               variants={fadeUp}
-              className="flex flex-col items-center gap-3"
+              className="flex flex-col items-center gap-3 text-center"
             >
-              <div className="w-[220px]">
+              <div className="w-[215px]">
                 <IPhoneMockup
                   src="/screenshots/books.jpg"
-                  alt="Your Books & Auto-Sync"
+                  alt="Offline Binder & Auto-Sync"
                 />
               </div>
               <p className="text-sm font-bold text-[#11221B]">
-                Offline Binder & Auto-Sync
+                Offline Binder & Live Metrics
+              </p>
+              <p className="max-w-[230px] text-xs text-[#52665D]">
+                Search books, filter by genre, and tap the metrics bar for
+                impressions & read depth.
               </p>
             </motion.div>
 
@@ -327,16 +452,20 @@ export default function LandingPage() {
               viewport={{ once: true, amount: 0.2 }}
               custom={1}
               variants={fadeUp}
-              className="flex flex-col items-center gap-3"
+              className="flex flex-col items-center gap-3 text-center"
             >
-              <div className="w-[220px]">
+              <div className="w-[215px]">
                 <AndroidMockup
                   src="/screenshots/new-book.jpg"
                   alt="New Book Configuration"
                 />
               </div>
               <p className="text-sm font-bold text-[#11221B]">
-                Chapter Formats & Donations
+                Custom Structure & Chapter Styles
+              </p>
+              <p className="max-w-[230px] text-xs text-[#52665D]">
+                Pick Chapters Only or Chapters & Scenes, 5 chapter styles, and
+                enable reader donations.
               </p>
             </motion.div>
 
@@ -346,35 +475,80 @@ export default function LandingPage() {
               viewport={{ once: true, amount: 0.2 }}
               custom={2}
               variants={fadeUp}
-              className="flex flex-col items-center gap-3"
+              className="flex flex-col items-center gap-3 text-center"
             >
-              <div className="w-[220px]">
+              <div className="w-[215px]">
                 <AndroidMockup
                   src="/screenshots/editor.jpg"
                   alt="Word-Style Editor & Prettier"
                 />
               </div>
               <p className="text-sm font-bold text-[#11221B]">
-                AI Review, Prettier & Dictate
+                AI Review, Prettier & Dictation
+              </p>
+              <p className="max-w-[230px] text-xs text-[#52665D]">
+                Format cleanly with WYSIWYG tools, AI paragraph restructuring,
+                and voice dictation.
               </p>
             </motion.div>
           </div>
         </div>
       </section>
 
+      {/* How It Works */}
+      <section
+        id="how-it-works"
+        className="border-t border-[#E2DEC9] bg-[#F5F0E3]/60 px-5 py-20"
+      >
+        <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#059669]">
+              Simple 3-Step Workflow
+            </p>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#11221B] sm:text-4xl">
+              From First Idea to Live 3D Book
+            </h2>
+          </div>
+
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {WORKFLOW_STEPS.map((item, idx) => (
+              <motion.div
+                key={item.step}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.2 }}
+                custom={idx}
+                variants={fadeUp}
+                className="rounded-2xl border border-[#E2DEC9] bg-[#FBF9F1] p-6"
+              >
+                <span className="inline-block rounded-lg bg-[#059669]/12 px-2.5 py-1 text-xs font-extrabold text-[#059669]">
+                  STEP {item.step}
+                </span>
+                <h3 className="mt-4 text-lg font-bold text-[#11221B]">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#52665D]">
+                  {item.desc}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Features Grid */}
-      <section id="features" className="border-t border-[#E2DEC9] bg-[#F5F0E3]/60 px-5 py-20">
+      <section id="features" className="border-t border-[#E2DEC9] px-5 py-20">
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-bold uppercase tracking-widest text-[#059669]">
               Everything Inside One App
             </p>
             <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#11221B] sm:text-4xl">
-              Built for Modern Storytellers & Readers
+              Built for Storytellers & Readers
             </h2>
             <p className="mt-3 text-sm text-[#52665D] sm:text-base">
-              From your very first sentence offline to live 3D publishing and
-              reader support—no external apps or complicated tools needed.
+              Draftleaf replaces fragmented docs, cover apps, and external
+              links with one cohesive platform.
             </p>
           </div>
 
@@ -389,9 +563,9 @@ export default function LandingPage() {
                   viewport={{ once: true, amount: 0.2 }}
                   custom={idx}
                   variants={fadeUp}
-                  className="rounded-2xl border border-[#E2DEC9] bg-[#FBF9F1] p-6 transition hover:border-[#059669]/50 hover:shadow-md"
+                  className="rounded-2xl border border-[#E2DEC9] bg-[#F5F0E3]/70 p-6 transition hover:border-[#059669]/50 hover:shadow-md"
                 >
-                  <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#059669]/12 text-[#059669]">
+                  <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#059669]/15 text-[#059669]">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="text-lg font-bold text-[#11221B]">
@@ -408,7 +582,7 @@ export default function LandingPage() {
       </section>
 
       {/* Author vs Reader Modes */}
-      <section id="roles" className="px-5 py-20">
+      <section id="roles" className="px-5 pb-20">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-6 md:grid-cols-2">
             <motion.div
@@ -424,7 +598,7 @@ export default function LandingPage() {
                 <span>Author Mode</span>
               </div>
               <h3 className="text-2xl font-extrabold text-[#11221B]">
-                Write, Design & Monetize
+                Write, Design & Earn
               </h3>
               <ul className="mt-5 space-y-3 text-sm text-[#52665D]">
                 <li className="flex items-start gap-2.5">
@@ -439,14 +613,14 @@ export default function LandingPage() {
                   <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
                   <span>
                     Run whole-book AI Review, AI Segmentation, Title Suggestions,
-                    and Prettier formatting.
+                    and AI Prettier formatting.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Wallet className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
                   <span>
                     Track impressions & reading depth and withdraw donations in
-                    your preferred currency.
+                    USD, NGN, EUR, GBP, or CAD.
                   </span>
                 </li>
               </ul>
@@ -472,14 +646,14 @@ export default function LandingPage() {
                   <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" />
                   <span>
                     Search and filter the Story Feed by genre, explore author
-                    profiles, and see all their books.
+                    profiles, and browse all their published books.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" />
                   <span>
                     Flip through books with 3D page animations, jump to any
-                    chapter, react, and post star reviews.
+                    chapter or page, react, and post star reviews.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -493,6 +667,69 @@ export default function LandingPage() {
             </motion.div>
           </div>
         </div>
+      </section>
+
+      {/* Subscribe CTA Section */}
+      <section id="subscribe" className="px-5 pb-16">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
+          variants={fadeUp}
+          className="mx-auto max-w-5xl rounded-3xl border border-[#E2DEC9] bg-[#F5F0E3] p-8 shadow-sm md:p-12"
+        >
+          <div className="grid items-center gap-8 md:grid-cols-2">
+            <div>
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#059669]/12 px-3 py-1 text-xs font-bold text-[#047857]">
+                <Mail className="h-3.5 w-3.5" />
+                <span>Stay Updated</span>
+              </div>
+              <h2 className="text-2xl font-extrabold tracking-tight text-[#11221B] sm:text-3xl">
+                Subscribe for New Releases & iOS Launch Alerts
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#52665D]">
+                Get notified when new hardcover layouts, AI writing tools,
+                featured stories, and the upcoming iOS release drop.
+              </p>
+            </div>
+
+            <div>
+              {subscribed ? (
+                <div className="flex items-center gap-3 rounded-2xl border border-[#059669]/30 bg-[#059669]/10 p-4 text-sm font-bold text-[#047857]">
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-[#059669]" />
+                  <span>
+                    You're subscribed! We'll keep you posted on Draftleaf
+                    updates and featured releases.
+                  </span>
+                </div>
+              ) : (
+                <form onSubmit={handleSubscribe} className="space-y-2.5">
+                  <div className="flex flex-col gap-2.5 sm:flex-row">
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Enter your email address..."
+                      className="flex-1 rounded-xl border border-[#E2DEC9] bg-[#FBF9F1] px-4 py-3.5 text-sm font-medium text-[#11221B] outline-none focus:border-[#059669]"
+                    />
+                    <button
+                      type="submit"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#10B981] via-[#059669] to-[#047857] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:opacity-95 active:scale-[0.98]"
+                    >
+                      <span>Subscribe</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                  {subError && (
+                    <p className="text-xs font-semibold text-red-600">
+                      {subError}
+                    </p>
+                  )}
+                </form>
+              )}
+            </div>
+          </div>
+        </motion.div>
       </section>
 
       {/* Download CTA */}
