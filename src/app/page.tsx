@@ -237,7 +237,34 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FDFCF7] via-[#FBF9F1] to-[#F2ECE0] text-[#11221B]">
+    <div className="relative min-h-screen overflow-x-clip bg-gradient-to-br from-[#FDFCF7] via-[#FBF9F1] to-[#F2ECE0] text-[#11221B]">
+      {/* Continuous Section-to-Section Connected Dotted SVG Path */}
+      <svg
+        viewBox="0 0 1200 3200"
+        preserveAspectRatio="none"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="pointer-events-none absolute inset-x-0 top-16 z-0 hidden h-[calc(100%-64px)] w-full lg:block"
+      >
+        <motion.path
+          d="M 120 80 C 420 180, 960 120, 1020 420 C 1080 720, 180 680, 180 1020 C 180 1360, 1020 1340, 1020 1680 C 1020 2020, 180 2000, 180 2360 C 180 2680, 920 2720, 600 3080"
+          stroke="#059669"
+          strokeWidth="3"
+          strokeDasharray="8 14"
+          strokeLinecap="round"
+          initial={{ strokeDashoffset: 320, opacity: 0.25 }}
+          animate={{ strokeDashoffset: 0, opacity: 0.35 }}
+          transition={{
+            strokeDashoffset: {
+              repeat: Infinity,
+              duration: 14,
+              ease: "linear",
+            },
+            opacity: { duration: 1 },
+          }}
+        />
+      </svg>
+
       {/* Navbar */}
       <header className="sticky top-0 z-50 border-b border-[#E2DEC9]/80 bg-[#FBF9F1]/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
