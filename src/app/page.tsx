@@ -66,30 +66,70 @@ const fadeUp = {
 
 function DraftleafLogoMark() {
   return (
-    <svg
-      width="34"
-      height="34"
-      viewBox="0 0 64 64"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="shrink-0"
+    <img
+      src="/logo.png"
+      alt="Draftleaf Logo"
+      width={36}
+      height={36}
+      className="h-9 w-9 shrink-0 rounded-xl shadow-sm"
+    />
+  );
+}
+
+function IPhoneMockup({
+  src,
+  alt,
+  className = "",
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`relative rounded-[44px] border-[6px] border-[#1F2421] bg-[#0B0E0C] p-2.5 shadow-2xl ring-1 ring-white/15 ${className}`}
     >
-      <rect width="64" height="64" rx="16" fill="#0B1410" />
-      <path
-        d="M18 14V50M24 14H34C42.8366 14 48 20.5 48 32C48 43.5 42.8366 50 34 50H24V14Z"
-        stroke="#10B981"
-        strokeWidth="3.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M24 20H33C38.5 20 42 24.5 42 32C42 39.5 38.5 44 33 44H24"
-        stroke="#34D399"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+      {/* Side hardware buttons */}
+      <div className="absolute -left-[9px] top-24 h-8 w-[3px] rounded-l bg-[#2D332F]" />
+      <div className="absolute -left-[9px] top-36 h-12 w-[3px] rounded-l bg-[#2D332F]" />
+      <div className="absolute -right-[9px] top-28 h-14 w-[3px] rounded-r bg-[#2D332F]" />
+
+      {/* Dynamic Island */}
+      <div className="pointer-events-none absolute left-1/2 top-4 z-20 flex h-5 w-20 -translate-x-1/2 items-center justify-end rounded-full bg-black px-2">
+        <span className="h-2 w-2 rounded-full bg-[#111827] ring-1 ring-[#1F2937]" />
+      </div>
+
+      <div className="overflow-hidden rounded-[34px] bg-[#0B1410]">
+        <img src={src} alt={alt} className="block h-auto w-full object-cover" />
+      </div>
+    </div>
+  );
+}
+
+function AndroidMockup({
+  src,
+  alt,
+  className = "",
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`relative rounded-[34px] border-[5px] border-[#181B19] bg-[#090B0A] p-2 shadow-2xl ring-1 ring-white/10 ${className}`}
+    >
+      {/* Right volume + power buttons */}
+      <div className="absolute -right-[8px] top-24 h-12 w-[3px] rounded-r bg-[#2B302D]" />
+      <div className="absolute -right-[8px] top-40 h-7 w-[3px] rounded-r bg-[#2B302D]" />
+
+      {/* Center punch-hole camera */}
+      <div className="pointer-events-none absolute left-1/2 top-3.5 z-20 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-black ring-1 ring-white/15" />
+
+      <div className="overflow-hidden rounded-[26px] bg-[#0B1410]">
+        <img src={src} alt={alt} className="block h-auto w-full object-cover" />
+      </div>
+    </div>
   );
 }
 
@@ -218,67 +258,107 @@ export default function LandingPage() {
             </motion.div>
           </div>
 
-          {/* Interactive 3D Hardcover Showcase Card */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.94, rotateY: -10 }}
-            animate={{ opacity: 1, scale: 1, rotateY: 0 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="relative mx-auto w-full max-w-md"
-          >
-            <div className="rounded-3xl border border-[#E2DEC9] bg-[#0B1410] p-6 text-[#F5F2E8] shadow-2xl">
-              <div className="flex items-center justify-between border-b border-[#21382E] pb-4">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#10B981]" />
-                  <span className="text-xs font-bold uppercase tracking-widest text-[#8FA89C]">
-                    3D Book Preview
-                  </span>
-                </div>
-                <span className="rounded-full bg-[#10B981]/15 px-3 py-1 text-xs font-bold text-[#34D399]">
-                  Draftleaf Press
-                </span>
-              </div>
+          {/* Dual Real iPhone + Android Mockups with App Screenshots */}
+          <div className="relative mx-auto flex w-full max-w-lg items-center justify-center pt-4 lg:pt-0">
+            <motion.div
+              initial={{ opacity: 0, x: -24, y: 16 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -6 }}
+              className="z-10 w-[215px] sm:w-[245px]"
+            >
+              <IPhoneMockup
+                src="/screenshots/books.jpg"
+                alt="Draftleaf Your Books Binder on iPhone"
+              />
+            </motion.div>
 
-              <motion.div
-                whileHover={{ rotateY: -8, scale: 1.02 }}
-                transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                className="mx-auto my-6 aspect-[2/3] max-w-[230px] rounded-2xl border-2 border-[#10B981] bg-gradient-to-br from-[#13221C] to-[#0B1410] p-5 shadow-xl flex flex-col justify-between"
-              >
-                <div className="h-1 w-12 rounded-full bg-[#10B981]" />
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#10B981]">
-                    Fiction · Hardcover
-                  </p>
-                  <h3 className="mt-2 text-2xl font-extrabold leading-tight text-[#FBF9F1]">
-                    The Emerald Manuscript
-                  </h3>
-                  <p className="mt-1.5 text-xs text-[#8FA89C]">
-                    Swipe pages in real 3D with custom drop caps & TOC styles.
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#34D399]">
-                    By Elena Vance
-                  </p>
-                  <p className="text-[10px] text-[#8FA89C]">Draftleaf Press</p>
-                </div>
-              </motion.div>
+            <motion.div
+              initial={{ opacity: 0, x: 24, y: 28 }}
+              animate={{ opacity: 1, x: 0, y: 20 }}
+              transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: 10 }}
+              className="-ml-12 w-[205px] sm:-ml-10 sm:w-[235px]"
+            >
+              <AndroidMockup
+                src="/screenshots/editor.jpg"
+                alt="Draftleaf WYSIWYG Editor on Android"
+              />
+            </motion.div>
+          </div>
+        </div>
+      </section>
 
-              <div className="grid grid-cols-3 gap-2 pt-2 text-center">
-                <div className="rounded-xl bg-[#13221C] p-2.5">
-                  <p className="text-sm font-extrabold text-[#10B981]">1.4k</p>
-                  <p className="text-[10px] text-[#8FA89C]">Impressions</p>
-                </div>
-                <div className="rounded-xl bg-[#13221C] p-2.5">
-                  <p className="text-sm font-extrabold text-[#10B981]">84%</p>
-                  <p className="text-[10px] text-[#8FA89C]">Read Depth</p>
-                </div>
-                <div className="rounded-xl bg-[#13221C] p-2.5">
-                  <p className="text-sm font-extrabold text-[#10B981]">$150</p>
-                  <p className="text-[10px] text-[#8FA89C]">Reader Gifts</p>
-                </div>
+      {/* Live App Screens Showcase */}
+      <section className="px-5 pb-20">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-10 text-center">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#059669]">
+              Inside Draftleaf
+            </p>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#11221B] sm:text-3xl">
+              Designed for Effortless Mobile Writing
+            </h2>
+          </div>
+
+          <div className="grid items-center justify-items-center gap-8 md:grid-cols-3">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              custom={0}
+              variants={fadeUp}
+              className="flex flex-col items-center gap-3"
+            >
+              <div className="w-[220px]">
+                <IPhoneMockup
+                  src="/screenshots/books.jpg"
+                  alt="Your Books & Auto-Sync"
+                />
               </div>
-            </div>
-          </motion.div>
+              <p className="text-sm font-bold text-[#11221B]">
+                Offline Binder & Auto-Sync
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              custom={1}
+              variants={fadeUp}
+              className="flex flex-col items-center gap-3"
+            >
+              <div className="w-[220px]">
+                <AndroidMockup
+                  src="/screenshots/new-book.jpg"
+                  alt="New Book Configuration"
+                />
+              </div>
+              <p className="text-sm font-bold text-[#11221B]">
+                Chapter Formats & Donations
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              custom={2}
+              variants={fadeUp}
+              className="flex flex-col items-center gap-3"
+            >
+              <div className="w-[220px]">
+                <AndroidMockup
+                  src="/screenshots/editor.jpg"
+                  alt="Word-Style Editor & Prettier"
+                />
+              </div>
+              <p className="text-sm font-bold text-[#11221B]">
+                AI Review, Prettier & Dictate
+              </p>
+            </motion.div>
+          </div>
         </div>
       </section>
 
