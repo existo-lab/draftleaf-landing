@@ -239,16 +239,19 @@ export default function LandingPage() {
       return;
     }
     try {
-      const apiBase =
-        process.env.NEXT_PUBLIC_API_URL ||
-        "http://dwifxrrmlyd9yumxeexzqot9.204.44.71.176.sslip.io";
-      await fetch(`${apiBase}/api/subscribers`, {
+      const res = await fetch("/api/subscribers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), source: "landing" }),
       });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setSubError(data.error || "Could not subscribe right now.");
+        return;
+      }
     } catch {
-      // Keep UX smooth even if offline
+      setSubError("Could not reach the server. Please try again.");
+      return;
     }
     setSubscribed(true);
     setEmail("");
