@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useScroll, useSpring } from "framer-motion";
 import {
   ArrowRight,
   BarChart3,
@@ -224,13 +224,31 @@ export default function LandingPage() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [subError, setSubError] = useState("");
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubError("");
     if (!email.trim() || !email.includes("@")) {
       setSubError("Please enter a valid email address.");
       return;
+    }
+    try {
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_URL ||
+        "http://dwifxrrmlyd9yumxeexzqot9.204.44.71.176.sslip.io";
+      await fetch(`${apiBase}/api/subscribers`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), source: "landing" }),
+      });
+    } catch {
+      // Keep UX smooth even if offline
     }
     setSubscribed(true);
     setEmail("");
@@ -238,32 +256,11 @@ export default function LandingPage() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-gradient-to-br from-[#FDFCF7] via-[#FBF9F1] to-[#F2ECE0] text-[#11221B]">
-      {/* Continuous Section-to-Section Connected Dotted SVG Path */}
-      <svg
-        viewBox="0 0 1200 3200"
-        preserveAspectRatio="none"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="pointer-events-none absolute inset-x-0 top-16 z-0 hidden h-[calc(100%-64px)] w-full lg:block"
-      >
-        <motion.path
-          d="M 120 80 C 420 180, 960 120, 1020 420 C 1080 720, 180 680, 180 1020 C 180 1360, 1020 1340, 1020 1680 C 1020 2020, 180 2000, 180 2360 C 180 2680, 920 2720, 600 3080"
-          stroke="#059669"
-          strokeWidth="3"
-          strokeDasharray="8 14"
-          strokeLinecap="round"
-          initial={{ strokeDashoffset: 320, opacity: 0.25 }}
-          animate={{ strokeDashoffset: 0, opacity: 0.35 }}
-          transition={{
-            strokeDashoffset: {
-              repeat: Infinity,
-              duration: 14,
-              ease: "linear",
-            },
-            opacity: { duration: 1 },
-          }}
-        />
-      </svg>
+      {/* Scroll Progress Bar */}
+      <motion.div
+        style={{ scaleX }}
+        className="fixed inset-x-0 top-0 z-[60] h-1 origin-left bg-gradient-to-r from-[#10B981] via-[#059669] to-[#047857]"
+      />
 
       {/* Navbar */}
       <header className="sticky top-0 z-50 border-b border-[#E2DEC9]/80 bg-[#FBF9F1]/85 backdrop-blur-md">
@@ -310,8 +307,16 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <section className="relative overflow-hidden px-5 pt-14 pb-20 md:pt-20 md:pb-28">
-        <div className="pointer-events-none absolute -top-24 right-0 h-96 w-96 rounded-full bg-[#10B981]/10 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-0 left-0 h-80 w-80 rounded-full bg-[#059669]/10 blur-3xl" />
+        <motion.div
+          animate={{ y: [0, -18, 0], scale: [1, 1.06, 1] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute -top-24 right-0 h-96 w-96 rounded-full bg-[#10B981]/10 blur-3xl"
+        />
+        <motion.div
+          animate={{ y: [0, 16, 0], scale: [1, 1.08, 1] }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute bottom-0 left-0 h-80 w-80 rounded-full bg-[#059669]/10 blur-3xl"
+        />
 
         <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-2">
           <div className="relative z-10">
@@ -361,21 +366,25 @@ export default function LandingPage() {
               variants={fadeUp}
               className="mt-8 flex flex-wrap items-center gap-3.5"
             >
-              <a
+              <motion.a
                 href={APK_DOWNLOAD_URL}
-                className="inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#10B981] via-[#059669] to-[#047857] px-6 py-4 text-base font-bold text-white shadow-lg shadow-[#059669]/25 transition hover:translate-y-[-1px] active:scale-[0.98]"
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#10B981] via-[#059669] to-[#047857] px-6 py-4 text-base font-bold text-white shadow-lg shadow-[#059669]/25 transition hover:shadow-xl hover:shadow-[#059669]/30"
               >
                 <Download className="h-5 w-5" />
                 <span>Download Android APK</span>
-              </a>
+              </motion.a>
 
-              <a
+              <motion.a
                 href="#subscribe"
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 className="inline-flex items-center gap-2 rounded-2xl border border-[#059669]/40 bg-[#F5F0E3] px-6 py-4 text-base font-bold text-[#047857] transition hover:bg-[#059669]/10"
               >
                 <Mail className="h-4 w-4" />
                 <span>Subscribe for Updates</span>
-              </a>
+              </motion.a>
             </motion.div>
 
             <motion.div
@@ -401,14 +410,24 @@ export default function LandingPage() {
           </div>
 
           {/* Tilted Dual Mockup Stage with Animated SVG Solid & Dotted Paths */}
-          <div className="relative mx-auto flex w-full max-w-lg items-center justify-center rounded-[36px] bg-[#0B1410] px-6 py-12 shadow-2xl ring-1 ring-[#21382E]">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="relative mx-auto flex w-full max-w-lg items-center justify-center rounded-[36px] bg-[#0B1410] px-6 py-12 shadow-2xl ring-1 ring-[#21382E]"
+          >
             <AnimatedSvgTrails />
 
             <motion.div
               initial={{ opacity: 0, x: -30, y: 24, rotate: -8 }}
-              animate={{ opacity: 1, x: 0, y: 18, rotate: -6 }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: 8, rotate: -4 }}
+              animate={{ opacity: 1, x: 0, y: [18, 10, 18], rotate: -6 }}
+              transition={{
+                opacity: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+                x: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+                rotate: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+                y: { duration: 5, repeat: Infinity, ease: "easeInOut" },
+              }}
+              whileHover={{ y: 4, rotate: -4, scale: 1.03 }}
               className="relative z-10 w-[185px] sm:w-[215px]"
             >
               <IPhoneMockup
@@ -419,9 +438,14 @@ export default function LandingPage() {
 
             <motion.div
               initial={{ opacity: 0, x: 30, y: -10, rotate: 4 }}
-              animate={{ opacity: 1, x: 0, y: -12, rotate: 3 }}
-              transition={{ duration: 0.9, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: -20, rotate: 1 }}
+              animate={{ opacity: 1, x: 0, y: [-12, -20, -12], rotate: 3 }}
+              transition={{
+                opacity: { duration: 0.9, delay: 0.14, ease: [0.22, 1, 0.36, 1] },
+                x: { duration: 0.9, delay: 0.14, ease: [0.22, 1, 0.36, 1] },
+                rotate: { duration: 0.9, delay: 0.14, ease: [0.22, 1, 0.36, 1] },
+                y: { duration: 5.5, delay: 0.4, repeat: Infinity, ease: "easeInOut" },
+              }}
+              whileHover={{ y: -24, rotate: 1, scale: 1.03 }}
               className="relative z-20 -ml-10 w-[200px] sm:-ml-8 sm:w-[235px]"
             >
               <AndroidMockup
@@ -429,14 +453,20 @@ export default function LandingPage() {
                 alt="Draftleaf WYSIWYG Editor on Android"
               />
             </motion.div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Live App Screens Showcase */}
       <section className="px-5 pb-20">
         <div className="mx-auto max-w-6xl">
-          <div className="mb-10 text-center">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
+            variants={fadeUp}
+            className="mb-10 text-center"
+          >
             <p className="text-xs font-bold uppercase tracking-widest text-[#059669]">
               Inside the App
             </p>
@@ -447,7 +477,7 @@ export default function LandingPage() {
               Every screen is designed for speed, offline reliability, and
               editorial elegance.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid items-center justify-items-center gap-8 md:grid-cols-3">
             <motion.div
@@ -456,6 +486,8 @@ export default function LandingPage() {
               viewport={{ once: true, amount: 0.2 }}
               custom={0}
               variants={fadeUp}
+              whileHover={{ y: -8 }}
+              transition={{ type: "spring", stiffness: 260, damping: 20 }}
               className="flex flex-col items-center gap-3 text-center"
             >
               <div className="w-[215px]">
@@ -479,6 +511,8 @@ export default function LandingPage() {
               viewport={{ once: true, amount: 0.2 }}
               custom={1}
               variants={fadeUp}
+              whileHover={{ y: -8 }}
+              transition={{ type: "spring", stiffness: 260, damping: 20 }}
               className="flex flex-col items-center gap-3 text-center"
             >
               <div className="w-[215px]">
@@ -502,6 +536,8 @@ export default function LandingPage() {
               viewport={{ once: true, amount: 0.2 }}
               custom={2}
               variants={fadeUp}
+              whileHover={{ y: -8 }}
+              transition={{ type: "spring", stiffness: 260, damping: 20 }}
               className="flex flex-col items-center gap-3 text-center"
             >
               <div className="w-[215px]">
@@ -528,14 +564,20 @@ export default function LandingPage() {
         className="border-t border-[#E2DEC9] bg-[#F5F0E3]/60 px-5 py-20"
       >
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
+            variants={fadeUp}
+            className="mx-auto max-w-2xl text-center"
+          >
             <p className="text-xs font-bold uppercase tracking-widest text-[#059669]">
               Simple 3-Step Workflow
             </p>
             <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#11221B] sm:text-4xl">
               From First Idea to Live 3D Book
             </h2>
-          </div>
+          </motion.div>
 
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {WORKFLOW_STEPS.map((item, idx) => (
@@ -546,7 +588,9 @@ export default function LandingPage() {
                 viewport={{ once: true, amount: 0.2 }}
                 custom={idx}
                 variants={fadeUp}
-                className="rounded-2xl border border-[#E2DEC9] bg-[#FBF9F1] p-6"
+                whileHover={{ y: -5, borderColor: "rgba(5, 150, 105, 0.45)" }}
+                transition={{ type: "spring", stiffness: 260, damping: 22 }}
+                className="rounded-2xl border border-[#E2DEC9] bg-[#FBF9F1] p-6 shadow-xs transition-shadow hover:shadow-md"
               >
                 <span className="inline-block rounded-lg bg-[#059669]/12 px-2.5 py-1 text-xs font-extrabold text-[#059669]">
                   STEP {item.step}
@@ -566,7 +610,13 @@ export default function LandingPage() {
       {/* Features Grid */}
       <section id="features" className="border-t border-[#E2DEC9] px-5 py-20">
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
+            variants={fadeUp}
+            className="mx-auto max-w-2xl text-center"
+          >
             <p className="text-xs font-bold uppercase tracking-widest text-[#059669]">
               Everything Inside One App
             </p>
@@ -577,7 +627,7 @@ export default function LandingPage() {
               Draftleaf replaces fragmented docs, cover apps, and external
               links with one cohesive platform.
             </p>
-          </div>
+          </motion.div>
 
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((feat, idx) => {
@@ -590,9 +640,11 @@ export default function LandingPage() {
                   viewport={{ once: true, amount: 0.2 }}
                   custom={idx}
                   variants={fadeUp}
-                  className="rounded-2xl border border-[#E2DEC9] bg-[#F5F0E3]/70 p-6 transition hover:border-[#059669]/50 hover:shadow-md"
+                  whileHover={{ y: -5, scale: 1.01 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 22 }}
+                  className="group rounded-2xl border border-[#E2DEC9] bg-[#F5F0E3]/70 p-6 transition-colors hover:border-[#059669]/50 hover:shadow-md"
                 >
-                  <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#059669]/15 text-[#059669]">
+                  <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#059669]/15 text-[#059669] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="text-lg font-bold text-[#11221B]">
@@ -618,7 +670,9 @@ export default function LandingPage() {
               viewport={{ once: true, amount: 0.2 }}
               custom={0}
               variants={fadeUp}
-              className="rounded-3xl border border-[#E2DEC9] bg-[#F5F0E3] p-8"
+              whileHover={{ y: -4 }}
+              transition={{ type: "spring", stiffness: 260, damping: 22 }}
+              className="rounded-3xl border border-[#E2DEC9] bg-[#F5F0E3] p-8 transition-shadow hover:shadow-lg"
             >
               <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#059669]/15 px-3 py-1 text-xs font-bold text-[#047857]">
                 <Feather className="h-3.5 w-3.5" />
@@ -659,7 +713,9 @@ export default function LandingPage() {
               viewport={{ once: true, amount: 0.2 }}
               custom={1}
               variants={fadeUp}
-              className="rounded-3xl border border-[#21382E] bg-[#0B1410] p-8 text-[#F5F2E8]"
+              whileHover={{ y: -4 }}
+              transition={{ type: "spring", stiffness: 260, damping: 22 }}
+              className="rounded-3xl border border-[#21382E] bg-[#0B1410] p-8 text-[#F5F2E8] transition-shadow hover:shadow-xl"
             >
               <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#10B981]/20 px-3 py-1 text-xs font-bold text-[#34D399]">
                 <BookOpen className="h-3.5 w-3.5" />
@@ -722,13 +778,18 @@ export default function LandingPage() {
 
             <div>
               {subscribed ? (
-                <div className="flex items-center gap-3 rounded-2xl border border-[#059669]/30 bg-[#059669]/10 p-4 text-sm font-bold text-[#047857]">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex items-center gap-3 rounded-2xl border border-[#059669]/30 bg-[#059669]/10 p-4 text-sm font-bold text-[#047857]"
+                >
                   <CheckCircle2 className="h-5 w-5 shrink-0 text-[#059669]" />
                   <span>
                     You're subscribed! We'll keep you posted on Draftleaf
                     updates and featured releases.
                   </span>
-                </div>
+                </motion.div>
               ) : (
                 <form onSubmit={handleSubscribe} className="space-y-2.5">
                   <div className="flex flex-col gap-2.5 sm:flex-row">
@@ -737,20 +798,26 @@ export default function LandingPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="Enter your email address..."
-                      className="flex-1 rounded-xl border border-[#E2DEC9] bg-[#FBF9F1] px-4 py-3.5 text-sm font-medium text-[#11221B] outline-none focus:border-[#059669]"
+                      className="flex-1 rounded-xl border border-[#E2DEC9] bg-[#FBF9F1] px-4 py-3.5 text-sm font-medium text-[#11221B] outline-none transition focus:border-[#059669]"
                     />
-                    <button
+                    <motion.button
                       type="submit"
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#10B981] via-[#059669] to-[#047857] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:opacity-95 active:scale-[0.98]"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#10B981] via-[#059669] to-[#047857] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:opacity-95"
                     >
                       <span>Subscribe</span>
                       <ArrowRight className="h-4 w-4" />
-                    </button>
+                    </motion.button>
                   </div>
                   {subError && (
-                    <p className="text-xs font-semibold text-red-600">
+                    <motion.p
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="text-xs font-semibold text-red-600"
+                    >
                       {subError}
-                    </p>
+                    </motion.p>
                   )}
                 </form>
               )}
@@ -776,13 +843,15 @@ export default function LandingPage() {
             exploring 3D published books today.
           </p>
           <div className="mt-8 flex justify-center">
-            <a
+            <motion.a
               href={APK_DOWNLOAD_URL}
-              className="inline-flex items-center gap-2.5 rounded-2xl bg-[#0B1410] px-7 py-4 text-base font-bold text-white shadow-lg transition hover:bg-[#13221C] active:scale-[0.98]"
+              whileHover={{ scale: 1.03, y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              className="inline-flex items-center gap-2.5 rounded-2xl bg-[#0B1410] px-7 py-4 text-base font-bold text-white shadow-lg transition hover:bg-[#13221C]"
             >
               <Download className="h-5 w-5 text-[#10B981]" />
               <span>Download Draftleaf APK</span>
-            </a>
+            </motion.a>
           </div>
         </motion.div>
       </section>
