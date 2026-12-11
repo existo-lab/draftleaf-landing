@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
 import {
   ArrowRight,
@@ -21,7 +21,7 @@ import {
   WifiOff,
 } from "lucide-react";
 
-const APK_DOWNLOAD_URL =
+const DEFAULT_APK_DOWNLOAD_URL =
   "https://expo.dev/artifacts/eas/dwbpGtmizdZboW34heC_03auJ9xCckbM3Jl3QSMyf_Y.apk";
 
 const FEATURES = [
@@ -224,6 +224,23 @@ export default function LandingPage() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [subError, setSubError] = useState("");
+  const [apkUrl, setApkUrl] = useState(DEFAULT_APK_DOWNLOAD_URL);
+
+  useEffect(() => {
+    let mounted = true;
+    fetch("/api/config/public", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const url = data?.config?.apkDownloadUrl;
+        if (mounted && typeof url === "string" && url.trim()) {
+          setApkUrl(url.trim());
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -298,7 +315,7 @@ export default function LandingPage() {
               Subscribe
             </a>
             <a
-              href={APK_DOWNLOAD_URL}
+              href={apkUrl}
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#10B981] via-[#059669] to-[#047857] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:opacity-95 active:scale-[0.98]"
             >
               <Download className="h-4 w-4" />
@@ -370,7 +387,7 @@ export default function LandingPage() {
               className="mt-8 flex flex-wrap items-center gap-3.5"
             >
               <motion.a
-                href={APK_DOWNLOAD_URL}
+                href={apkUrl}
                 whileHover={{ y: -2, scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 className="inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#10B981] via-[#059669] to-[#047857] px-6 py-4 text-base font-bold text-white shadow-lg shadow-[#059669]/25 transition hover:shadow-xl hover:shadow-[#059669]/30"
@@ -847,7 +864,7 @@ export default function LandingPage() {
           </p>
           <div className="mt-8 flex justify-center">
             <motion.a
-              href={APK_DOWNLOAD_URL}
+              href={apkUrl}
               whileHover={{ scale: 1.03, y: -2 }}
               whileTap={{ scale: 0.97 }}
               className="inline-flex items-center gap-2.5 rounded-2xl bg-[#0B1410] px-7 py-4 text-base font-bold text-white shadow-lg transition hover:bg-[#13221C]"

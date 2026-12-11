@@ -1,17 +1,34 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { BookOpen, Download } from "lucide-react";
 
-const APK_DOWNLOAD_URL =
+const DEFAULT_APK_DOWNLOAD_URL =
   "https://expo.dev/artifacts/eas/dwbpGtmizdZboW34heC_03auJ9xCckbM3Jl3QSMyf_Y.apk";
 
 export default function ShareBookRedirectPage() {
   const params = useParams<{ bookId: string }>();
   const rawBookId = params?.bookId || "";
   const deepLink = `draftleaf://book/${encodeURIComponent(rawBookId)}`;
+  const [apkUrl, setApkUrl] = useState(DEFAULT_APK_DOWNLOAD_URL);
+
+  useEffect(() => {
+    let mounted = true;
+    fetch("/api/config/public", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const url = data?.config?.apkDownloadUrl;
+        if (mounted && typeof url === "string" && url.trim()) {
+          setApkUrl(url.trim());
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!rawBookId) return;
@@ -46,7 +63,7 @@ export default function ShareBookRedirectPage() {
           </a>
 
           <a
-            href={APK_DOWNLOAD_URL}
+            href={apkUrl}
             className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#059669] bg-[#FBF9F1] px-5 py-3.5 text-sm font-bold text-[#059669]"
           >
             <Download className="h-4 w-4" />
